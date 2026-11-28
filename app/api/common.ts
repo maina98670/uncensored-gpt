@@ -44,7 +44,15 @@ export async function requestOpenai(req: NextRequest) {
     baseUrl = `https://${baseUrl}`;
   }
 
-  if (baseUrl.endsWith("/")) {
+  // OpenAI-compatible providers may be configured with a base URL ending in
+  // /v1 or even /v1/chat/completions. The proxy path already contains the API
+  // route, so strip those suffixes to avoid duplicated endpoint segments.
+  if (!isAzure) {
+    baseUrl = baseUrl
+      .trim()
+      .replace(/\\/+$/, "")
+      .replace(/(?:\\/v1)+(?:\\/chat\\/completions)?$/i, "");
+  } else if (baseUrl.endsWith("/")) {
     baseUrl = baseUrl.slice(0, -1);
   }
 
